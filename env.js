@@ -1,5 +1,4 @@
 window.COMMANDCENTER_ENV = {
   SUPABASE_URL: "",
-  SUPABASE_ANON_KEY: "",
-  DEMO_MODE: true
+  SUPABASE_ANON_KEY: ""
 };

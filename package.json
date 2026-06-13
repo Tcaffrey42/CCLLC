@@ -1,9 +1,11 @@
 {
-  "name": "commandcenter-v27-no-login-reset",
-  "version": "2.7.0-reset",
+  "name": "commandcenter-v2-14-stable-root-static",
+  "version": "2.14.0",
   "private": true,
   "scripts": {
-    "build": "mkdir -p dist && cp index.html dist/index.html"
+    "build": "mkdir -p dist && cp index.html app.js styles.css env.js env.example.js README.md vercel.json dist/"
   },
-  "engines": { "node": "20.x" }
+  "engines": {
+    "node": "20.x"
+  }
 }
