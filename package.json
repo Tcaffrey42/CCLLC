@@ -1,15 +1,9 @@
 {
-  "name": "commandcenter-v21619-login-button-dead-fix",
-  "version": "2.16.19",
+  "name": "commandcenter-v27-no-login-reset",
+  "version": "2.7.0-reset",
   "private": true,
-  "description": "CommandCenter static deployment locked package for Vercel",
   "scripts": {
-    "build": "node build.js",
-    "start": "node server.js"
+    "build": "mkdir -p dist && cp index.html dist/index.html"
   },
-  "engines": {
-    "node": ">=18"
-  },
-  "dependencies": {},
-  "devDependencies": {}
+  "engines": { "node": "20.x" }
 }

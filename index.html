@@ -78,13 +78,18 @@ table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:left;colo
 .cloudDot{width:9px;height:9px;border-radius:999px;background:#d97706}.cloudDot.live{background:#16a34a}.cloudDot.off{background:#71717a}
 .codebox{white-space:pre-wrap;background:#09090b;color:#fff;border-radius:18px;padding:14px;max-height:320px;overflow:auto;font-size:12px;line-height:1.45}
 
+</style>
 
-/* HARD DEMO MODE: never show login/auth gates */
-#loginGate,.loginGate,#authGate,.authGate,.login-screen,.auth-screen{display:none!important;}
-.app{display:grid!important;}
+<style id="cc-hard-no-login-final">
+[id*="login" i],[class*="login" i],[id*="auth" i],[class*="auth" i]{display:none!important;visibility:hidden!important;pointer-events:none!important;}
+#loginUserSelect{display:inline-block!important;visibility:visible!important;pointer-events:auto!important;}
+.app, main, aside, .main, .side{display:grid!important;visibility:visible!important;opacity:1!important;}
+main.main{display:block!important;}
+body:before{content:""!important;display:none!important;}
 </style>
 </head>
 <body data-demo-mode="true">
+<div id="cc-build-marker" style="position:fixed;top:8px;right:8px;z-index:99999;background:#16a34a;color:white;padding:8px 12px;border-radius:999px;font:900 12px Arial">NO-LOGIN V2.7 RESET BUILD</div>
 <div class="app">
 <aside class="side">
   <div class="brand"><div class="brandMark"><div class="brandLogo">⌘</div><div><div class="brandWord">COMMANDCENTER</div><h1>CommandCenter</h1></div></div><p>The Facilities Operating System for work orders, assets, vendors, projects, approvals, spend, and executive control.</p><div class="brandTag">Visibility. Accountability. Control.</div></div>
@@ -223,9 +228,14 @@ function hasSupabaseConfig(){return Boolean(SUPABASE_CONFIG.url&&SUPABASE_CONFIG
 function cloudModeLabel(){return cloudReady?"Cloud Connected":"Local Demo Mode"}
 function cloudDotClass(){return cloudReady?"live":"off"}
 async function initCloudLayer(){
- cloudReady=false;
- supabaseClient=null;
- return false;
+ try{
+  if(!hasSupabaseConfig()){cloudReady=false;return false;}
+  supabaseClient=window.supabase.createClient(SUPABASE_CONFIG.url,SUPABASE_CONFIG.anonKey);
+  const {data,error}=await supabaseClient.auth.getSession();
+  if(error) throw error;
+  cloudReady=true;
+  return true;
+ }catch(e){console.warn("Supabase init failed",e);cloudReady=false;return false;}
 }
 async function cloudSignIn(){
  if(!hasSupabaseConfig()){toast("Add Supabase URL + anon key first");return;}
@@ -644,19 +654,7 @@ function closeWO(id){
 
 function setPage(id){pages.forEach(p=>document.getElementById(p[0]).classList.remove("active"));document.getElementById(id).classList.add("active");document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.id===id));let p=pages.find(x=>x[0]===id);pageTitle.textContent=p[1];pageSub.textContent=p[2];render()}
 function setClient(v){db.activeClient=Number(v);save();render()}
-function init(){
- try{
-  cloudReady=false; supabaseClient=null;
-  normalizeV24Complete(); normalizeV24();
-  nav.innerHTML=pages.map((p,i)=>`<button data-id="${p[0]}" onclick="setPage('${p[0]}')" class="${i==0?'active':''}">${p[1]}</button>`).join("");
-  hydrateSelectors();
-  localStorage.setItem("commandCenterLoggedUser", localStorage.getItem("commandCenterLoggedUser")||"Tim Caffrey");
-  render();
- }catch(e){
-  console.error("CommandCenter startup error",e);
-  document.body.innerHTML = '<div style="padding:24px;font-family:Arial"><h1>CommandCenter Startup Error</h1><p>The login layer is disabled, but startup hit a runtime issue. Open console for details.</p><pre>'+String(e&&e.message||e)+'</pre></div>';
- }
-}
+async function init(){await initCloudLayer();normalizeV24Complete();normalizeV24();nav.innerHTML=pages.map((p,i)=>`<button data-id="${p[0]}" onclick="setPage('${p[0]}')" class="${i==0?'active':''}">${p[1]}</button>`).join("");hydrateSelectors();if(cloudReady){await loadFromSupabase();hydrateSelectors();}render()}
 function metric(label,value,sub){return `<div class="card metric"><div class="label">${label}</div><div class="value">${value}</div><div class="sub">${sub}</div></div>`}
 function render(){let x=ai(), q=(search.value||"").toLowerCase();metrics.innerHTML=metric("Portfolio Health",x.health+"/100","AI operating score")+metric("Open Work Orders",x.wo.length,x.at.length+" at risk/breached")+metric("Pending Proposal $",money(x.pending),"Awaiting approval")+metric("Replace Reviews",x.repl.length,"Capex candidates");renderWarroom(x);renderDashboard(x);renderWO(x,q);renderDispatch(x);renderSLA(x);renderLocations(x,q);renderHeatMap(x);renderProposals(x);renderApprovals();renderAssetHistory(x);renderVendorCards();renderCopilot(x);renderExecutive(x);renderCFO(x);renderProjects(x);renderBoardReports(x);renderTenant();renderDocuments();renderUsers();renderSettings()}
 function renderWarroom(x){
@@ -1084,20 +1082,17 @@ function copyBoardReport(){let x=ai(),f=forecast(x);navigator.clipboard.writeTex
 init();
 </script>
 
-<script>
+<script id="cc-hard-unlock-final">
 (function(){
-  function unlockCommandCenter(){
-    try{
-      document.body.classList.add('authReady','demoMode','localDemo');
-      ['loginGate','authGate','loginScreen','authScreen'].forEach(function(id){var el=document.getElementById(id); if(el) el.style.display='none';});
-      document.querySelectorAll('.loginGate,.authGate,.login-screen,.auth-screen').forEach(function(el){el.style.display='none';});
-      var app=document.querySelector('.app'); if(app) app.style.display='grid';
-      localStorage.setItem('commandCenterLoggedUser', localStorage.getItem('commandCenterLoggedUser')||'Tim Caffrey');
-    }catch(e){console.warn('Demo unlock guard',e);}
-  }
-  unlockCommandCenter();
-  document.addEventListener('DOMContentLoaded', unlockCommandCenter);
-  setInterval(unlockCommandCenter, 500);
+ function unlock(){
+  try{
+   document.body && document.body.classList.add('authReady','demoMode','localDemo');
+   localStorage.setItem('commandCenterLoggedUser', localStorage.getItem('commandCenterLoggedUser') || 'Tim Caffrey');
+   document.querySelectorAll('[id*="login" i],[class*="login" i],[id*="auth" i],[class*="auth" i]').forEach(function(el){ if(el.id !== 'loginUserSelect'){ el.remove(); }});
+   var app=document.querySelector('.app'); if(app){app.style.display='grid'; app.style.visibility='visible'; app.style.opacity='1';}
+  }catch(e){}
+ }
+ unlock(); document.addEventListener('DOMContentLoaded', unlock); setInterval(unlock, 500);
 })();
 </script>
 </body>
