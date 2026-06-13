@@ -1,0 +1,1 @@
+V2.16.20: Supabase env block removed. Login opens local demo platform. If you see Supabase URL warning, old deployment is still live.

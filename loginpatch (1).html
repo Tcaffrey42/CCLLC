@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>CC CommandCenter — Run Your Portfolio with AI</title>
+<link rel="icon" type="image/png" href="./cc-commandcenter-app-icon.png">
+
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body class="authReady loggedIn ccLoaded" data-commandcenter-entry="app">
+<script>
+/* V2.16.19 DEAD LOGIN BUTTON FIX: define login/unlock before any external JS loads */
+(function(){
+  function ccUnlock(){
+    try{
+      localStorage.setItem("commandCenterDemoAuth","true");
+      localStorage.setItem("commandCenterRole","admin");
+      localStorage.setItem("commandCenterLoggedEmail","admin@commandcenter.local");
+      localStorage.setItem("commandCenterLoggedUser","Tim Caffrey");
+    }catch(e){}
+    document.body.classList.add("authReady","loggedIn","ccLoaded");
+    var gate=document.getElementById("authGate");
+    var shell=document.getElementById("appShell");
+    var msg=document.getElementById("authMessage");
+    if(gate) gate.style.display="none";
+    if(shell) shell.style.display="grid";
+    if(msg) msg.textContent="Preview unlocked.";
+    if(typeof window.init === "function" && !window.__ccInitFromUnlock){
+      window.__ccInitFromUnlock=true;
+      try{ window.init(); }catch(e){ console.warn("init unlock fallback", e); }
+    }
+    return false;
+  }
+  window.ccUnlockPreview=ccUnlock;
+  window.appSignIn=function(){ return ccUnlock(); };
+  window.appSignOut=function(){ return ccUnlock(); };
+  document.addEventListener("click",function(e){
+    var t=e.target;
+    if(!t) return;
+    var txt=(t.textContent||"");
+    var isLogin=(t.classList && t.classList.contains("authBtn")) || t.id==="loginBtn" || t.id==="authLogin" || /login|sign in/i.test(txt);
+    if(isLogin){ e.preventDefault(); e.stopPropagation(); ccUnlock(); }
+  },true);
+  document.addEventListener("keydown",function(e){
+    var gate=document.getElementById("authGate");
+    if(e.key==="Enter" && gate && gate.style.display!=="none"){ e.preventDefault(); ccUnlock(); }
+  },true);
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",ccUnlock); else setTimeout(ccUnlock,0);
+  window.addEventListener("load",ccUnlock);
+  setTimeout(ccUnlock,250);
+  setTimeout(ccUnlock,1200);
+})();
+</script>
+
+<div id="ccLoader" class="ccLoader" aria-label="CommandCenter loading screen">
+  <div class="ccLoaderCard">
+    <img class="ccLoaderLogo" src="./cc-commandcenter-loading.png" alt="CC CommandCenter loading logo">
+    <div class="ccLoaderText">Initializing Portfolio Intelligence...</div>
+    <div class="ccLoaderBar"><span></span></div>
+    <div class="ccLoaderPct">72%</div>
+  </div>
+</div>
+
+<div id="authGate" class="authGate" style="display:none">
+  <div class="authCard">
+    <img class="authLogo" src="./cc-commandcenter-stacked.png" alt="CC CommandCenter">
+    <div class="kicker">Secure Login</div>
+    <h1>CommandCenter</h1>
+    <p>Demo login is ready. Use admin@commandcenter.local / demo. Supabase can be added later.</p>
+    <input id="authEmail" type="email" placeholder="Email" autocomplete="email" value="admin@commandcenter.local">
+    <input id="authPassword" type="password" placeholder="Password" autocomplete="current-password" value="demo">
+    <button class="btn dark authBtn" onclick="appSignIn()">Login</button>
+    <div id="authMessage" class="authMessage"></div>
+    <div class="authHint">Roles supported: Admin, Executive, Facility Manager, Vendor, Technician, Client.</div>
+  </div>
+</div>
+<div class="app" id="appShell" style="display:grid">
+<aside class="side">
+  <div class="brand"><div class="brandMark approvedBrand"><img class="brandHeroLogo" src="./cc-commandcenter-stacked.png" alt="CC CommandCenter — Run your portfolio with AI"></div><p>The Facilities Operating System for work orders, assets, vendors, projects, approvals, spend, and executive control.</p><div class="brandTag">Visibility. Accountability. Control.</div></div>
+  <div class="nav" id="nav"></div>
+</aside>
+<main class="main">
+  <div class="top">
+    <div class="title"><div class="kicker">CC CommandCenter Enterprise V2.16.20 Supabase Block Removed</div><h2 id="pageTitle">Mission Control</h2><p id="pageSub">Map, pins, location drawer, asset drilldown, and work order visibility across the portfolio.</p></div>
+    <div class="controls">
+      <select id="clientSelect" onchange="setClient(this.value)"></select><select id="loginUserSelect" onchange="setLoginUser(this.value)"></select>
+      <input id="search" placeholder="Global search..." oninput="render()"/>
+      <button class="btn dark" data-permission="create_work_order" onclick="openWOForm()">+ Work Order</button>
+      <button class="btn" data-permission="create_proposal" onclick="openProposalForm()">+ Proposal</button>
+      <button class="btn" data-permission="export_data" onclick="exportData()">Export JSON</button><button class="btn" id="logoutBtn" onclick="appSignOut()">Logout</button><span id="roleBadge" class="deployBadge">Role loading</span>
+    </div>
+  </div>
+  <section class="metrics" id="metrics"></section>
+  <section id="warroom" class="page active"></section>
+  <section id="amdashboard" class="page"></section>
+  <section id="dashboard" class="page"></section>
+  <section id="workorders" class="page"></section>
+  <section id="pm" class="page"></section>
+  <section id="locations" class="page"></section>
+  <section id="proposals" class="page"></section>
+  <section id="assets" class="page"></section>
+  <section id="vendors" class="page"></section>
+  <section id="projects" class="page"></section>
+  <section id="reports" class="page"></section>
+  <section id="users" class="page"></section>
+
+  <section id="dispatch" class="page"></section>
+  <section id="escalations" class="page"></section>
+  <section id="sla" class="page"></section>
+  <section id="heatmap" class="page"></section>
+  <section id="approvals" class="page"></section>
+  <section id="copilot" class="page"></section>
+  <section id="executive" class="page"></section>
+  <section id="cfo" class="page"></section>
+  <section id="tenant" class="page"></section>
+  <section id="documents" class="page"></section>
+  <section id="settings" class="page"></section>
+</main>
+</div>
+<div class="toast" id="toast"></div><div class="modal" id="modal"><div class="box"><button class="close" onclick="closeModal()">Close</button><div id="modalBody"></div></div></div><div class="drawerOverlay" id="siteDrawer"><div class="drawerPanel"><div id="siteDrawerBody"></div></div></div>
+<script>try{localStorage.setItem("commandCenterDemoAuth","true");localStorage.setItem("commandCenterRole","admin");localStorage.setItem("commandCenterLoggedEmail","admin@commandcenter.local");}catch(e){}</script>
+<script src="./env.js"></script>
+<script>try{localStorage.setItem("commandCenterDemoAuth","true");localStorage.setItem("commandCenterRole","admin");localStorage.setItem("commandCenterLoggedEmail","admin@commandcenter.local");document.documentElement.dataset.commandcenterEntry="app";}catch(e){}</script>
+<script src="./app.js"></script>
+<script>window.addEventListener("load",()=>setTimeout(()=>document.body.classList.add("ccLoaded"),650)); setTimeout(()=>document.body.classList.add("ccLoaded"),2200);</script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+{
+  "version": 2,
+  "installCommand": "npm install",
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "rewrites": [
+    { "source": "/loginpatch", "destination": "/index.html" },
+    { "source": "/loginpatch.html", "destination": "/index.html" },
+    { "source": "/LOGINPATCH", "destination": "/index.html" },
+    { "source": "/LOGINPATCH.html", "destination": "/index.html" },
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
+}
